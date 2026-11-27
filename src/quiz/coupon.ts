@@ -2,7 +2,7 @@ import { QUIZ } from './config'
 
 /**
  * Estado do cupom da roleta, guardado no aparelho:
- * - `shownAt`: a roleta já apareceu (não abre de novo sozinha);
+ * - `shownAt`: quando a roleta apareceu pela última vez (só registro);
  * - `expiresAt`: o cupom foi resgatado e vale na página até esse horário. Depois disso o cupom
  *   some da oferta e os preços voltam ao normal para esta pessoa.
  */
@@ -38,8 +38,15 @@ export function discounted(value: number) {
 
 export const coupon = {
   config: C,
-  /** A roleta ainda não apareceu para esta pessoa. */
-  shouldShow: () => !read().shownAt,
+  /**
+   * A roleta abre em toda visita à oferta enquanto a pessoa não tem um cupom valendo.
+   * (Antes abria uma vez só por aparelho: quem fechava sem girar, ou voltava depois dos minutos,
+   * nunca mais via o desconto.)
+   */
+  shouldShow: () => {
+    const { expiresAt } = read()
+    return !(expiresAt && expiresAt > Date.now())
+  },
   markShown: () => write({ ...read(), shownAt: Date.now() }),
   /** Começa os minutos do cupom (no resgate). */
   redeem: () => {
