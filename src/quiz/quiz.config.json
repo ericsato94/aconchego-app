@@ -342,7 +342,7 @@
           "1 voz da família",
           "Cancele quando quiser"
         ],
-        "checkoutUrl": "https://pay.cakto.com.br/wuwbuyg_1218202"
+        "checkoutUrl": "https://pay.cakto.com.br/wuwbuyg_1218202?coupon=ACONCHEGO70"
       },
       {
         "id": "anual",
@@ -389,7 +389,7 @@
       "couponLabel": "Seu cupom",
       "copy": "Copiar",
       "copied": "Copiado!",
-      "howTo": "Cole o cupom no campo \"Cupom de desconto\" na hora do pagamento.",
+      "howTo": "O cupom já vai aplicado na hora do pagamento. Se não aparecer, é só colar no campo \"Cupom de desconto\".",
       "hurry": "Corra antes que o cupom expire:",
       "use": "Usar meu cupom",
       "banner": "ACONCHEGO70: 70% OFF no 1º mês do Mensal",

@@ -90,6 +90,8 @@ export default function SalesPage() {
       // segue junto nos parâmetros UTM, para aparecer também nos relatórios da plataforma.
       const url = new URL(plan.checkoutUrl)
       url.searchParams.set('sck', state.sessionId)
+      // Com o cupom ativo, ele já abre aplicado na Cakto (parâmetro "coupon" do link).
+      if (deal(plan)) url.searchParams.set('coupon', C.code)
       for (const [key, value] of Object.entries(trafficSource())) {
         if (value && key.startsWith('utm_')) url.searchParams.set(key, value)
       }
