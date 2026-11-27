@@ -87,6 +87,12 @@ export const adminApi = {
   logout: () => call('/api/admin/logout', { method: 'POST' }),
   metrics: (r: Range) => call<Metrics>(`/api/admin/metrics?from=${r.from}&to=${r.to}`),
   leads: (r: Range) => call<{ leads: Lead[] }>(`/api/admin/leads?from=${r.from}&to=${r.to}`).then((res) => res.leads),
+  deleteLead: (id: string) =>
+    call('/api/admin/delete-lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    }),
 }
 
 export const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0)

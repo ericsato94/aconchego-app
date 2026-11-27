@@ -59,11 +59,43 @@ function exportCsv(leads: Lead[]) {
 }
 
 /** Quem deixou nome e contato no quiz, com origem, até onde chegou e atalho para o WhatsApp. */
-export function LeadsCard({ range, reloadKey, onLogout }: { range: Range; reloadKey: number; onLogout: () => void }) {
+export function LeadsCard({
+  range,
+  reloadKey,
+  onLogout,
+  onChanged,
+}: {
+  range: Range
+  reloadKey: number
+  onLogout: () => void
+  /** Um lead foi removido: o painel recarrega as métricas. */
+  onChanged: () => void
+}) {
   const [leads, setLeads] = useState<Lead[] | null>(null)
   const [error, setError] = useState('')
   const [onlyHot, setOnlyHot] = useState(false)
+  const [removing, setRemoving] = useState<string | null>(null)
   const { from, to } = range
+
+  // Remove um lead de teste (e as etapas dele nas métricas), depois de confirmar.
+  const remove = async (lead: Lead) => {
+    const ok = window.confirm(
+      `Remover o lead "${lead.name}"${lead.whatsapp || lead.email ? ` (${lead.whatsapp ?? lead.email})` : ''}?\n\n` +
+        'Ele sai da lista e das métricas do painel. Não dá para desfazer.',
+    )
+    if (!ok) return
+    setRemoving(lead.id)
+    try {
+      await adminApi.deleteLead(lead.id)
+      setLeads((list) => list?.filter((l) => l.id !== lead.id) ?? null)
+      onChanged()
+    } catch (err) {
+      if (err instanceof Unauthorized) onLogout()
+      else window.alert(err instanceof Error ? err.message : 'Não foi possível remover.')
+    } finally {
+      setRemoving(null)
+    }
+  }
 
   useEffect(() => {
     let alive = true
@@ -143,11 +175,21 @@ export function LeadsCard({ range, reloadKey, onLogout }: { range: Range; reload
                   <td>{answerLabel('objecao', l.answers?.objecao)}</td>
                   <td>{answerLabel('investimento', l.answers?.investimento)}</td>
                   <td>
-                    {l.consent && l.whatsapp && (
-                      <a className="btn btn--sun btn--sm" href={waLink(l)} target="_blank" rel="noreferrer">
-                        WhatsApp
-                      </a>
-                    )}
+                    <div className="admin__leads-actions">
+                      {l.consent && l.whatsapp && (
+                        <a className="btn btn--sun btn--sm" href={waLink(l)} target="_blank" rel="noreferrer">
+                          WhatsApp
+                        </a>
+                      )}
+                      <button
+                        className="btn btn--ghost btn--sm admin__leads-remove"
+                        onClick={() => void remove(l)}
+                        disabled={removing === l.id}
+                        title="Remover lead de teste"
+                      >
+                        {removing === l.id ? 'Removendo…' : 'Remover'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -522,3 +522,15 @@
   min-height: 40px;
   padding: 6px 10px;
 }
+
+.admin__leads-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.admin__leads-remove {
+  color: var(--c-danger);
+}

@@ -6,6 +6,7 @@ import { HttpError, supabaseAdmin } from '../_lib/supabaseAdmin.js'
  * Painel de métricas — login validado só no servidor.
  *   POST /api/admin/login    { username, password } → cookie de sessão (HttpOnly, assinado)
  *   POST /api/admin/logout
+ *   POST /api/admin/delete-lead { id } → apaga um lead de teste (e os eventos dele)
  *   GET  /api/admin/session  → { authenticated }
  *   GET  /api/admin/metrics?from=AAAA-MM-DD&to=AAAA-MM-DD (ou ?days=7|30|90)
  * Credenciais nas variáveis ADMIN_USERNAME, ADMIN_PASSWORD e ADMIN_SESSION_SECRET.
@@ -153,11 +154,33 @@ async function leads(request: Request) {
   return json({ leads: list })
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * POST /api/admin/delete-lead { id } — apaga um lead de teste: a sessão do quiz e, junto
+ * (on delete cascade), o contato e todos os eventos dela. Some da lista e das métricas.
+ */
+async function deleteLead(request: Request) {
+  if (!isAuthenticated(request)) throw new HttpError(401, 'Entre para ver o painel.')
+  const b = (await request.json().catch(() => ({}))) as { id?: unknown }
+  const id = String(b.id ?? '')
+  if (!UUID.test(id)) throw new HttpError(400, 'Lead inválido.')
+  const admin = supabaseAdmin()
+  // Só apaga sessões que viraram lead: o botão existe apenas na lista de leads.
+  const { data: lead, error: findError } = await admin.from('quiz_leads').select('session_id').eq('session_id', id).maybeSingle()
+  if (findError) throw findError
+  if (!lead) throw new HttpError(404, 'Lead não encontrado.')
+  const { error } = await admin.from('quiz_sessions').delete().eq('id', id)
+  if (error) throw error
+  return json({ ok: true })
+}
+
 const action = (request: Request) => new URL(request.url).pathname.split('/').pop()
 
 export const POST = route(async (request) => {
   const a = action(request)
   if (a === 'login') return login(request)
+  if (a === 'delete-lead') return deleteLead(request)
   if (a === 'logout') {
     const response = json({ ok: true })
     response.headers.set('Set-Cookie', sessionCookie(request, '', 0))

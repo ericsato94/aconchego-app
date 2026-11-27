@@ -334,7 +334,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             )}
           </section>
 
-          <LeadsCard range={range} reloadKey={reloadKey} onLogout={onLogout} />
+          <LeadsCard range={range} reloadKey={reloadKey} onLogout={onLogout} onChanged={() => setReloadKey((k) => k + 1)} />
 
           <section className="admin-card admin__answers">
             <h2 className="admin-card__title">Respostas por pergunta</h2>
